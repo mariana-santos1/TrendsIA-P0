@@ -16,25 +16,45 @@ A tarefa envolve interpretação de linguagem natural:
 - a redação é informal e não segue um formato fixo.
 
 Uma solução baseada apenas em regras, por exemplo, dividir o texto por pontos ou palavras-chave, falharia em anotações com itens encadeados, negações ou prazos implícitos. O LLM consegue identificar os itens e normalizar a saída no formato solicitado. A resposta é ainda limitada por um prompt com formato obrigatório, que reduz a variação da saída e evita invenção de informações.
+
 ## Funcionamento da solução
 
+### Estrutura do projeto:
+```
+└── TrendsIA-P0
+    ├── README.md
+    ├── requirements.txt
+    ├── .env.example
+    ├── src/
+    │   ├── __init__.py
+    │   ├── config.py
+    │   ├── llm_client.py
+    │   ├── main.py
+    │   ├── organizer.py
+    │   └── prompt.py
+    └── tests/
+        ├── test_config.py
+        ├── test_llm_client.py
+        └── test_organizer.py
+
+```
 ### O fluxo implementado é:
-1. **Captura da entrada** - `main()` lê a anotação digitada no terminal com `input()`.
-2. **Validação simples** - se a entrada for vazia, o programa exibe uma mensagem de erro e encerra sem chamar o modelo.
-3. **Carregamento da configuração** - `carregar_configuracoes()` lê as variáveis de ambiente do arquivo `.env` (via `python-dotenv`): URL base, caminho do endpoint, chave, modelo, limite de tokens e timeout.
-4. **Preparação da solicitação** - `organizar_anotacao()` monta a URL, o cabeçalho `Authorization: Bearer <chave>` e o corpo JSON no formato de chat (`messages` com um prompt de sistema e a anotação do usuário).
-5. **Chamada ao LLM** - `requests.post()` envia a requisição HTTP ao endpoint compatível com a API. `raise_for_status()` verifica erros HTTP e o `timeout` evita espera indefinida.
-6. **Processamento da resposta** - o texto é extraído de `choices[0].message.content`.
-7. **Apresentação** - o resultado é impresso no terminal.
-### Prompt utilizado:
-O prompt de sistema define o papel do modelo, as regras de extração e um formato obrigatório de saída (lista numerada com Tarefa e Prazo), orientando o modelo a não inventar informações e a usar texto simples, sem Markdown, facilitando a leitura do usuário pelo terminal.
+1. **Captura da entrada** - `main()` recebe a anotação digitada pelo usuário no terminal.
+2. **Validação da entrada** - verifica se a anotação está vazia ou contém apenas espaços em branco.
+3. **Carregamento e validação da configuração** - `load_config()`, em `config.py`, carrega as variáveis de ambiente e verifica se os parâmetros necessários estão configurados corretamente.
+4. **Preparação do prompt** - `build_prompt()`, em `prompt.py`, fornece as instruções que orientam o modelo na identificação e organização das tarefas.
+5. **Processamento da anotação** - `organize_note()`, em `organizer.py`, coordena o processamento da entrada e a chamada ao modelo.
+6. **Comunicação com o LLM** - `call_llm()`, em `llm_client.py`, prepara e envia a requisição HTTP ao provedor e processa a resposta recebida.
+7. **Apresentação do resultado** - `main()` exibe a lista organizada no terminal.
+
+A aplicação também realiza o tratamento de erros relacionados às configurações, credenciais, comunicação com a API, indisponibilidade do serviço e respostas inválidas.
 
 ## Limites do projeto
 Não possui interface web ou gráfica, aplicativo móvel, autenticação de usuários, banco de dados, RAG, agentes, comparação de modelos, implantação em nuvem e treinamento/ajuste de modelos.
 
-Pode não responder bem a requisições muito longas e que levem muito tempo.
-## Instalação
+A disponibilidade e o desempenho da aplicação dependem do serviço LLM utilizado, podendo ocorrer limitações de requisições, indisponibilidade temporária ou falhas de comunicação.
 
+## Instalação
 Os comandos abaixo foram escritos para **PowerShell no Windows**. Em Linux ou macOS, troque a ativação do ambiente virtual por `source .venv/bin/activate`.
 
 1. Clone o repositório e entre na pasta:
@@ -60,7 +80,12 @@ Copy-Item .env.example .env
 
 ## Configuração do acesso ao LLM
 
-O projeto usa o **Google Gemini** por meio do endpoint compatível com a API OpenAI (`https://generativelanguage.googleapis.com/v1beta/openai/`). A chamada é feita com `requests`, sem SDK específico do provedor.
+A aplicação utiliza uma interface de comunicação baseada em requisições HTTP, realizada com a biblioteca requests, para acessar um modelo de linguagem.
+
+A configuração inicial utiliza o Google Gemini, por meio do endpoint compatível com a API OpenAI: https://generativelanguage.googleapis.com/v1beta/openai/
+
+A comunicação é realizada diretamente por requisições HTTP, sem utilizar um SDK específico do provedor. Entretanto, a estrutura do projeto utiliza configurações genéricas, permitindo adaptar a comunicação para outros provedores que ofereçam uma interface compatível ou mediante ajustes no módulo llm_client.py.
+
 ### Obtenção da chave
 1. Acesse o [Google AI Studio](https://aistudio.google.com/app/apikey) com uma conta Google.
 2. Crie uma chave de API.
@@ -84,7 +109,7 @@ Exemplo de `.env` preenchido:
 LLM_API_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/
 LLM_API_PATH=/chat/completions
 LLM_API_KEY=sua_chave_aqui
-LLM_MODEL=gemini-3.8-flash
+LLM_MODEL=gemini-3.5-flash
 
 LLM_MAX_TOKENS=2048
 LLM_TIMEOUT=60
@@ -100,7 +125,7 @@ python -m src.main
 ```
 O programa exibe:
 ```text
-Oganizador de Anotações
+ORGANIZADOR DE ANOTAÇÕES
 
 Digite sua anotação:
 ```
@@ -108,7 +133,7 @@ Digite a anotação e pressione Enter. O resultado é impresso logo abaixo.
 
 ## Exemplos de entrada e saída
 
-> Os exemplos abaixo são **ilustrativos do formato esperado**. A redação exata pode variar conforme o modelo e a versão configurada.
+> Os exemplos abaixo são **ilustrativos do formato esperado**. A resposta exata pode variar conforme o modelo e a versão configurada.
 
 ### Exemplo 1 — anotação com prazos
 Entrada:
@@ -146,18 +171,77 @@ Saída esperada:
 Entrada: pressionar Enter sem digitar nada.
 Saída:
 ```text
-Erro: a anotação não pode estar vazia!
+Erro: A anotação não pode estar vazia.
 ```
 Nesse caso nenhuma chamada ao LLM é realizada.
 ## Testes: reais e simulados
-### Testes reais (com chamada ao LLM)
 
-Executados manualmente durante o desenvolvimento, com a chave configurada:
+### Testes simulados
 
-| Teste                  | Situação                                   | Resultado esperado                                 | Resultado obtido                                                                         |
-| ---------------------- | ------------------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Conexão com o provedor | chamada mínima ao endpoint do Gemini       | resposta HTTP 200 com conteúdo                     | conexão validada (commit `6007e63`); o projeto passou a usar a chamada HTTP em `c75a496` |
-| Fluxo de sucesso       | anotação com duas ou mais tarefas e prazos | lista numerada com `Tarefa` e `Prazo`              | resposta no formato solicitado                                                           |
-| Entrada vazia          | Enter sem texto                            | mensagem de erro e encerramento sem chamada ao LLM | mensagem exibida, sem requisição                                                         |
+Os testes automatizados foram desenvolvidos utilizando a biblioteca `pytest`. As chamadas ao serviço LLM são simuladas, permitindo verificar o comportamento da aplicação sem realizar requisições reais à API ou consumir créditos. Esses testes não dependem de conexão com a internet nem de uma chave de API válida.
+
+São verificadas situações como:
+- Carregamento correto das configurações;
+- Ausência de credenciais e URL;
+- Parâmetros numéricos inválidos;
+- Anotações vazias ou contendo apenas espaços;
+- Credenciais inválidas ou acesso não autorizado;
+- Limite de solicitações atingido;
+- Indisponibilidade do modelo;
+- Timeout e falhas de conexão;
+- Respostas vazias ou em formato inesperado;
+- Processamento de respostas válidas.
+
+**Resultado:** 17 testes automatizados executados com sucesso.
+```powershel
+tests/test_config.py::test_load_valid_config PASSED                                                                                                                                                [  5%]
+tests/test_config.py::test_missing_credential PASSED                                                                                                                                               [ 11%]
+tests/test_config.py::test_missing_url PASSED                                                                                                                                                      [ 17%]
+tests/test_config.py::test_invalid_max_tokens PASSED                                                                                                                                               [ 23%]
+tests/test_config.py::test_negative_timeout PASSED                                                                                                                                                 [ 29%]
+tests/test_llm_client.py::test_invalid_credential PASSED                                                                                                                                           [ 35%]
+tests/test_llm_client.py::test_unauthorized_access PASSED                                                                                                                                          [ 41%]
+tests/test_llm_client.py::test_model_unavailable PASSED                                                                                                                                            [ 47%]
+tests/test_llm_client.py::test_request_limit PASSED                                                                                                                                                [ 52%]
+tests/test_llm_client.py::test_timeout PASSED                                                                                                                                                      [ 58%]
+tests/test_llm_client.py::test_connection_failure PASSED                                                                                                                                           [ 64%]
+tests/test_llm_client.py::test_empty_response PASSED                                                                                                                                               [ 70%]
+tests/test_llm_client.py::test_response_in_unexpected_format PASSED                                                                                                                                [ 76%]
+tests/test_llm_client.py::test_valid_response PASSED                                                                                                                                               [ 82%]
+tests/test_organizer.py::test_empty_note PASSED                                                                                                                                                    [ 88%]
+tests/test_organizer.py::test_note_with_spaces PASSED                                                                                                                                              [ 94%]
+tests/test_organizer.py::test_organize_valid_note PASSED                                                                                                                                           [100%]
+
+========================================================================================== 17 passed in 0.33s ===========================================================================================
+```
+
+Para executar todos os testes:
+```powershel
+python -m pytest -v
+```
+Para executar apenas um arquivo:
+```powershel
+python -m pytest tests/test_config.py -v
+```
+Para executar um teste específico:
+```powershel
+python -m pytest tests/test_llm_client.py::test_invalid_credential -v
+```
+### Testes reais 
+
+Os testes de integração foram realizados manualmente durante o desenvolvimento, utilizando uma chave de API configurada no arquivo `.env`.
+
+Diferentemente dos testes simulados, essas execuções realizam requisições HTTP reais ao Google Gemini e dependem da disponibilidade do serviço.
+
+| Teste                           | Situação                                                                                       | Resultado esperado                                   | Resultado obtido                                                                                                                                              |
+| :------------------------------ | :--------------------------------------------------------------------------------------------- | :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Conexão com o provedor          | Chamada ao endpoint do Gemini                                                                  | Resposta HTTP 200 com conteúdo                       | Conexão validada em execução anterior (commit `6007e63`); posteriormente, a comunicação foi adaptada para requisições HTTP com `requests` (commit `c75a496`). |
+| Fluxo de sucesso                | Anotação com duas ou mais tarefas e prazos                                                     | Lista numerada com `Tarefa` e `Prazo`                | Resposta obtida no formato solicitado.                                                                                                                        |
+| Entrada vazia                   | Enter sem texto                                                                                | Mensagem de erro sem chamada ao LLM                  | Mensagem de validação exibida, sem requisição à API.                                                                                                          |
+| Timeout                         | Solicitação que excede o tempo limite configurado                                              | Mensagem informando o tempo limite excedido          | Mensagem: "A solicitação excedeu o tempo limite de espera."                                                                                                   |
+| Modelo sobrecarregado           | Requisição realizada enquanto o modelo está temporariamente indisponível                       | Mensagem informando a sobrecarga do modelo           | Mensagem: "O modelo está temporariamente sobrecarregado. Tente novamente em alguns instantes."                                                                |
+| Modelo inexistente              | Configuração com identificador de modelo incorreto `LLM_MODEL=-3.5-flash`                      | Mensagem indicando modelo ou endereço não encontrado | Mensagem: "Modelo ou endereço não encontrado. Verifique as configurações."                                                                                    |
+| Caminho incorreto               | Configuração com identificador de caminho de API incorreto `LLM_API_PATH=/chat/completions/oi` | Mensagem indicando modelo ou endereço não encontrado | Mensagem: "Modelo ou endereço não encontrado. Verifique as configurações."                                                                                    |
+| Entrada contendo apenas espaços | Inserção de caracteres de espaço, sem texto válido                                             | Mensagem de validação sem chamada ao LLM             | Mensagem: "A anotação não pode estar vazia."                                                                                                                  |
 
 Projeto desenvolvido para o programa de capacitação **Trends IA**.

@@ -1,18 +1,24 @@
-from src.organizador import organizar_anotacao
+from src.organizer import organize_note
 
 def main():
     print("ORGANIZADOR DE ANOTAÇÕES")
 
-    anotacao = input("\nDigite sua anotação:\n")
+    note = input("\nDigite sua anotação:\n")
 
-    if not anotacao:
-        print("\nErro: a anotação não pode estar vazia!")
-        return
+    try:
+        result = organize_note(note)
 
-    resultado = organizar_anotacao(anotacao)
+        print("\nANOTAÇÃO ORGANIZADA:")
+        print(result)
 
-    print("\nANOTAÇÃO ORGANIZADA:")
-    print(resultado)
+    except ValueError as error:
+        print(f"\nErro: {error}")
+
+    except RuntimeError as error:
+        print(f"\nErro: {error}")
+
+    except Exception:
+        print("\nErro inesperado durante a execução.")
 
 if __name__ == "__main__":
     main()
