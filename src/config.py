@@ -48,4 +48,10 @@ def load_config():
     if config["timeout"] <= 0:
         raise ValueError("O timeout deve ser maior que zero.")
 
+    # Valida a URL da API
+    parsed_url = urlparse(config["base_url"])
+
+    if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+        raise ValueError("A URL da API é inválida.")
+
     return config
