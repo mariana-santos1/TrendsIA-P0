@@ -1,5 +1,6 @@
 import os
 from dotenv import load_dotenv
+from urllib.parse import urlparse
 
 def load_config():
     """Carrega as configurações do provedor LLM."""
@@ -23,6 +24,11 @@ def load_config():
             "Os parâmetros numéricos da configuração são inválidos."
         )
 
+    # Remove espaços em branco das configurações textuais
+    for parameter in ("base_url", "path", "api_key", "model"):
+        if config[parameter]:
+            config[parameter] = config[parameter].strip()
+
     # Verifica configurações obrigatórias
     required_parameters = {
         "base_url": "A URL da API não foi configurada.",
@@ -32,7 +38,7 @@ def load_config():
     }
 
     for parameter, message in required_parameters.items():
-        if not config[parameter] or not config[parameter].strip():
+        if not config[parameter]:
             raise ValueError(message)
 
     # Valida os parâmetros numéricos
