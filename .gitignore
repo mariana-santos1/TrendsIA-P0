@@ -12,3 +12,7 @@ __pycache__/
 
 # Configurações locais do editor
 .vscode/
+
+# Arquivos de log
+logs/
+*.log
