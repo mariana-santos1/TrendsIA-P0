@@ -44,7 +44,7 @@ TrendsIA-P0/
 │
 └── logs/                      # Registros locais, criados automaticamente e ignorados pelo Git
 ```
-> A pasta `logs/` pode não aparecer quando alguém clonar o repositório, pois ela não é versionada. Ela será criada automaticamente na primeira execução.
+> A pasta `logs/` pode não aparecer ao clonar o repositório, pois ela não é versionada. Ela será criada automaticamente na primeira execução.
 ### O fluxo implementado é:
 1. **Captura da entrada** - `main()` recebe a anotação digitada pelo usuário no terminal.
 2. **Validação da entrada** - verifica se a anotação está vazia ou contém apenas espaços em branco.
