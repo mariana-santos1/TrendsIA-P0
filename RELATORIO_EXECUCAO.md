@@ -110,7 +110,7 @@ A pasta `logs/` e os arquivos gerados são ignorados pelo Git por meio do `.giti
 - A possibilidade de utilizar outros provedores depende da compatibilidade de suas APIs com a estrutura de comunicação implementada. Provedores que utilizam formatos diferentes podem exigir adaptações no código.
 - A identificação de tarefas e prazos depende da interpretação do modelo, podendo ocorrer omissões ou interpretações incorretas em anotações ambíguas, muito extensas ou que referenciam algum contexto pessoal do usuário.
 
-## ### 5. Uso de IA no desenvolvimento
+## 5. Uso de IA no desenvolvimento
 
 | Ferramenta utilizada | Tarefa delegada                                                                      | Resultado aproveitado                                                                            | Correções ou alterações realizadas                                                                                              | Forma de verificação                                                                                                                                  |
 | -------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
