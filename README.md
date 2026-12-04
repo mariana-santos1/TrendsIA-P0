@@ -315,4 +315,8 @@ Diferentemente dos testes simulados, essas execuções realizam requisições HT
 - A utilização de outros provedores depende da compatibilidade de suas APIs, podendo exigir adaptações no código.
 - A identificação de tarefas e prazos pode apresentar omissões ou interpretações incorretas, especialmente em anotações ambíguas ou que dependam de contexto pessoal.
 
+## Link para o vídeo
+[Organizador de Anotações com LLM, TrendsIA P0 - Mariana Santos](https://youtu.be/8gDNu0iQzIU)
+
+---
 Projeto desenvolvido para o programa de capacitação **Trends IA**, por _Mariana Rafaela dos Santos Silva_.
