@@ -57,11 +57,9 @@ TrendsIA-P0/
 
 A aplicação também realiza o tratamento de erros relacionados às configurações, credenciais, comunicação com a API, indisponibilidade do serviço e respostas inválidas.
 
-## Limitações
+## Limites do Projeto
 - A aplicação funciona exclusivamente via terminal e não possui interface gráfica, banco de dados ou recursos como RAG e agentes.
 - Seu funcionamento depende da disponibilidade e do desempenho do provedor de LLM.
-- A utilização de outros provedores depende da compatibilidade de suas APIs, podendo exigir adaptações no código.
-- A identificação de tarefas e prazos pode apresentar omissões ou interpretações incorretas, especialmente em anotações ambíguas ou que dependam de contexto pessoal.
 
 ## Instalação
 Os comandos abaixo foram escritos para **PowerShell no Windows**. Em Linux ou macOS, troque a ativação do ambiente virtual por `source .venv/bin/activate`.
@@ -313,4 +311,8 @@ Diferentemente dos testes simulados, essas execuções realizam requisições HT
 | Entrada contendo apenas espaços                    | Inserção de caracteres de espaço, sem texto válido                                                                                     | Mensagem de validação sem chamada ao LLM                           | Mensagem: "A anotação não pode estar vazia."                                                                                                                  |
 | Anotação contendo quatro tarefas e prazos variados | Requisição realizada com os parâmetros de geração e tempo de espera utilizados na configuração de teste, além de instruções detalhadas | Lista numerada contendo todas as tarefas e seus respectivos prazos | Resposta incompleta e inconsistente, com trechos desconexos. Não foi possível validar a organização correta das quatro tarefas nessa execução.                |
 
-Projeto desenvolvido para o programa de capacitação **Trends IA**.
+## Limitações conhecidas
+- A utilização de outros provedores depende da compatibilidade de suas APIs, podendo exigir adaptações no código.
+- A identificação de tarefas e prazos pode apresentar omissões ou interpretações incorretas, especialmente em anotações ambíguas ou que dependam de contexto pessoal.
+
+Projeto desenvolvido para o programa de capacitação **Trends IA**, por _Mariana Rafaela dos Santos Silva_.
