@@ -92,6 +92,13 @@ Durante o desenvolvimento e os testes de integração, foram identificadas falha
 
 As ocorrências demonstram que a integração com modelos de linguagem exige ajustes tanto nas configurações de comunicação quanto nas instruções enviadas ao modelo. Embora as medidas adotadas tenham solucionado os problemas observados durante os testes, a aplicação continua sujeita a variações no comportamento do modelo e a condições externas de disponibilidade e comunicação.
 
+### Limitações
+
+- A aplicação não possui interface web ou gráfica, aplicativo móvel, autenticação de usuários, banco de dados, RAG, agentes, comparação de modelos, implantação em nuvem ou treinamento e ajuste de modelos.
+- A disponibilidade e o desempenho dependem do serviço de LLM utilizado, podendo ocorrer limitações de requisições, indisponibilidade temporária e falhas de comunicação.
+- A possibilidade de utilizar outros provedores depende da compatibilidade de suas APIs com a estrutura de comunicação implementada. Provedores que utilizam formatos diferentes podem exigir adaptações no código.
+- A identificação de tarefas e prazos depende da interpretação do modelo, podendo ocorrer omissões ou interpretações incorretas em anotações ambíguas, muito extensas ou que referenciam algum contexto pessoal do usuário.
+
 ### Registros de execução (logs)
 
 Foi implementado um mecanismo de registros utilizando o módulo nativo `logging` do Python. A configuração foi separada no arquivo `src/registers.py`, responsável por criar automaticamente a pasta `logs/` na raiz do projeto e gerar um arquivo individual para cada execução.
@@ -108,13 +115,6 @@ A implementação foi testada por meio de uma execução real da aplicação. Fo
 Também foi verificado que os registros não armazenam chaves de API, credenciais, conteúdo das anotações, cabeçalhos de autenticação ou respostas completas do modelo.
 
 A pasta `logs/` e os arquivos gerados são ignorados pelo Git por meio do `.gitignore`, permanecendo disponíveis apenas no ambiente local. A implementação não exigiu novas dependências, pois utiliza recursos da biblioteca padrão do Python.
-
-### Limitações
-
-- A aplicação não possui interface web ou gráfica, aplicativo móvel, autenticação de usuários, banco de dados, RAG, agentes, comparação de modelos, implantação em nuvem ou treinamento e ajuste de modelos.
-- A disponibilidade e o desempenho dependem do serviço de LLM utilizado, podendo ocorrer limitações de requisições, indisponibilidade temporária e falhas de comunicação.
-- A possibilidade de utilizar outros provedores depende da compatibilidade de suas APIs com a estrutura de comunicação implementada. Provedores que utilizam formatos diferentes podem exigir adaptações no código.
-- A identificação de tarefas e prazos depende da interpretação do modelo, podendo ocorrer omissões ou interpretações incorretas em anotações ambíguas, muito extensas ou que referenciam algum contexto pessoal do usuário.
 
 ## 5. Uso de IA no desenvolvimento
 
